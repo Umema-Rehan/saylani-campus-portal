@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found - Saylani Campus Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg" style="background-color: #0057a8;">
+        <div class="container">
+            <a class="navbar-brand text-white" href="#">
+                <img src="https://saylaniwelfare.com/_next/image?url=%2Fstatic%2Fsaylani_full_logo.png&w=3840&q=75" alt="Saylani Logo" height="40">
+                Saylani Campus Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white active" href="lost-found.html">Lost & Found</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="complaints.html">Complaints</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="volunteer.html">Volunteer</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="notifications.html">Notifications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4" style="color: #0057a8;">Lost & Found Report</h2>
+        
+        <!-- Alert Message -->
+        <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+        <!-- Report Form (Lost OR Found) -->
+        <div class="row mb-4">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #66b032; color: white;">
+                        <h5 class="mb-0">Report Item</h5>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <input type="radio" class="btn-check" name="reportType" id="typeLost" value="Lost" checked>
+                            <label class="btn btn-outline-light" for="typeLost">I Lost</label>
+                            
+                            <input type="radio" class="btn-check" name="reportType" id="typeFound" value="Found">
+                            <label class="btn btn-outline-light" for="typeFound">I Found</label>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form id="lostItemForm">
+                            <div class="mb-3">
+                                <label for="itemName" class="form-label">Item Name *</label>
+                                <input type="text" class="form-control" id="itemName" placeholder="e.g., Black Wallet" required>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="category" class="form-label">Category *</label>
+                                    <select class="form-select" id="category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="Electronics">Electronics</option>
+                                        <option value="Documents">Documents/ID Cards</option>
+                                        <option value="Accessories">Bags/Keys/Accessories</option>
+                                        <option value="Clothing">Clothing</option>
+                                        <option value="Books">Books/Notes</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="location" class="form-label">Location *</label>
+                                    <input type="text" class="form-control" id="location" placeholder="e.g., Main Hall, Lab 3" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description *</label>
+                                <textarea class="form-control" id="description" rows="3" placeholder="Add details like color, brand, distinguishing marks..." required></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="itemImage" class="form-label">Image (Optional)</label>
+                                <input type="file" class="form-control" id="itemImage" accept="image/*">
+                                <small class="text-muted">Max size: 2MB</small>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-saylani-green w-100" id="submitBtn">
+                                <i class="fas fa-upload me-2"></i><span id="submitText">Report Item</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" id="searchItems" placeholder="Search by name or description...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="filterType">
+                            <option value="all">All Types</option>
+                            <option value="Lost">Lost Items</option>
+                            <option value="Found">Found Items</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="filterStatus">
+                            <option value="all">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Found">Matched</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-outline-secondary w-100" id="clearFilters">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Grid -->
+        <h5 class="mb-3" style="color: #0057a8;">
+            <i class="fas fa-list me-2"></i>Recent Reports
+            <span class="badge bg-secondary ms-2" id="itemsCount">0</span>
+        </h5>
+        
+        <div id="loadingItems" class="text-center py-4">
+            <div class="spinner-border text-saylani-blue" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-2">Loading items...</p>
+        </div>
+        
+        <div class="row" id="itemsGrid">
+            <!-- Items will be loaded here dynamically -->
+        </div>
+        
+        <div id="noItems" class="text-center py-4 d-none">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No items found. Be the first to report!</p>
+        </div>
+    </div>
+
+    <!-- Item Detail Modal -->
+    <div class="modal fade" id="itemModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #66b032; color: white;">
+                    <h5 class="modal-title" id="modalTitle">Item Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="modal-footer" id="modalFooter">
+                    <!-- Dynamic buttons -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase Config -->
+    <script type="module" src="supabase-config.js"></script>
+    <!-- Auth JS -->
+    <script type="module" src="auth.js"></script>
+    
+    <!-- Lost & Found Logic -->
+    <script type="module">
+        import { supabase } from './supabase-config.js';
+
+        let currentUser = null;
+        let allItems = [];
+        const itemModal = new bootstrap.Modal(document.getElementById('itemModal'));
+
+        // Auth Check on Load
+        async function initPage() {
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = session.user;
+            loadItems();
+            setupForm();
+            setupFilters();
+            setupLogout();
+            setupRealtime();
+        }
+
+        // Load Items from Supabase
+       
+        // Load Items from Supabase
+async function loadItems() {
+  document.getElementById('loadingItems').classList.remove('d-none');
+  document.getElementById('itemsGrid').innerHTML = '';
+  document.getElementById('noItems').classList.add('d-none');
+
+  // ✅ Option 1: Simple query without join
+  const { data, error } = await supabase
+    .from('lost_found')
+    .select('*')  // No profiles join
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+
+  document.getElementById('loadingItems').classList.add('d-none');
+
+  if (error) {
+    showAlert('Error loading items: ' + error.message, 'danger');
+    return;
+  }
+
+  allItems = data || [];
+ 
+}
+
+        // Render Items to Grid
+        function renderItems(items) {
+            const grid = document.getElementById('itemsGrid');
+            grid.innerHTML = items.map(item => {
+                const isOwner = item.user_id === currentUser?.id;
+                const typeBadge = item.type === 'Lost' ? 'bg-danger' : 'bg-success';
+                const statusBadge = getStatusBadge(item.status);
+                
+                return `
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span class="badge ${typeBadge}">${item.type}</span>
+                                <small class="text-muted">${formatDate(item.created_at)}</small>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title">${item.title}</h6>
+                                <p class="card-text small text-muted mb-2">
+                                    <i class="fas fa-map-marker-alt me-1"></i>${item.location}
+                                </p>
+                                <p class="card-text small">${item.description.substring(0, 80)}${item.description.length > 80 ? '...' : ''}</p>
+                                <span class="badge ${statusBadge}">${item.status}</span>
+                            </div>
+                            <div class="card-footer bg-white border-top-0">
+                                <button class="btn btn-sm btn-outline-primary w-100" onclick="viewItem(${item.id})">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Setup Form Submission
+        function setupForm() {
+            document.getElementById('lostItemForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                const submitText = document.getElementById('submitText');
+                
+                // Loading state
+                submitBtn.disabled = true;
+                submitText.textContent = 'Submitting...';
+
+                try {
+                    const reportType = document.querySelector('input[name="reportType"]:checked').value;
+                    
+                    const { error } = await supabase.from('lost_found').insert({
+                        user_id: currentUser.id,
+                        type: reportType,
+                        title: document.getElementById('itemName').value.trim(),
+                        category: document.getElementById('category').value,
+                        location: document.getElementById('location').value.trim(),
+                        description: document.getElementById('description').value.trim(),
+                        status: 'Pending', // Auto-set, user cannot change
+                        image_url: null // TODO: Add image upload to Supabase Storage
+                    });
+
+                    if (error) throw error;
+
+                    showAlert('Item reported successfully!', 'success');
+                    document.getElementById('lostItemForm').reset();
+                    loadItems(); // Refresh list
+
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'danger');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitText.textContent = 'Report Item';
+                }
+            });
+        }
+
+        // Setup Filters
+        function setupFilters() {
+            const applyFilters = () => {
+                const search = document.getElementById('searchItems').value.toLowerCase();
+                const type = document.getElementById('filterType').value;
+                const status = document.getElementById('filterStatus').value;
+
+                let filtered = allItems.filter(item => {
+                    const matchesSearch = item.title.toLowerCase().includes(search) || 
+                                         item.description.toLowerCase().includes(search);
+                    const matchesType = type === 'all' || item.type === type;
+                    const matchesStatus = status === 'all' || item.status === status;
+                    return matchesSearch && matchesType && matchesStatus;
+                });
+
+                renderItems(filtered);
+                document.getElementById('itemsCount').textContent = filtered.length;
+                
+                if (filtered.length === 0) {
+                    document.getElementById('noItems').classList.remove('d-none');
+                } else {
+                    document.getElementById('noItems').classList.add('d-none');
+                }
+            };
+
+            document.getElementById('searchItems').addEventListener('input', applyFilters);
+            document.getElementById('filterType').addEventListener('change', applyFilters);
+            document.getElementById('filterStatus').addEventListener('change', applyFilters);
+            
+            document.getElementById('clearFilters').addEventListener('click', () => {
+                document.getElementById('searchItems').value = '';
+                document.getElementById('filterType').value = 'all';
+                document.getElementById('filterStatus').value = 'all';
+                renderItems(allItems);
+                document.getElementById('itemsCount').textContent = allItems.length;
+                document.getElementById('noItems').classList.add('d-none');
+            });
+        }
+
+        // View Item Details (Modal)
+        window.viewItem = async function(id) {
+            const item = allItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modalTitle').textContent = `${item.type}: ${item.title}`;
+            
+            const isOwner = item.user_id === currentUser?.id;
+            const statusBadge = getStatusBadge(item.status);
+            
+            let actionButtons = '';
+            if (isOwner && item.status === 'Pending') {
+                actionButtons = `
+                    <button class="btn btn-success btn-sm" onclick="updateItemStatus(${item.id}, 'Found')">
+                        <i class="fas fa-check me-1"></i>Mark as Found
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">
+                        <i class="fas fa-trash me-1"></i>Delete
+                    </button>
+                `;
+            } else if (item.status === 'Pending' && item.type === 'Found') {
+                // Others can claim a found item if they lost it
+                actionButtons = `
+                    <button class="btn btn-primary btn-sm" onclick="claimItem(${item.id})">
+                        <i class="fas fa-handshake me-1"></i>This is Mine!
+                    </button>
+                `;
+            }
+
+            document.getElementById('modalBody').innerHTML = `
+                <div class="mb-3">
+                    <span class="badge ${statusBadge} me-2">${item.status}</span>
+                    <small class="text-muted">Posted: ${formatDate(item.created_at)}</small>
+                </div>
+                <p><strong>Category:</strong> ${item.category}</p>
+                <p><strong>Location:</strong> ${item.location}</p>
+                <p><strong>Description:</strong><br>${item.description}</p>
+                <p><strong>Posted by:</strong> ${item.profiles?.full_name || 'Anonymous'}</p>
+                ${item.image_url ? `<img src="${item.image_url}" class="img-fluid rounded" alt="Item">` : ''}
+            `;
+            
+            document.getElementById('modalFooter').innerHTML = `
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                ${actionButtons}
+            `;
+            
+            itemModal.show();
+        };
+
+        // Update Item Status
+        window.updateItemStatus = async function(id, newStatus) {
+            const { error } = await supabase
+                .from('lost_found')
+                .update({ status: newStatus })
+                .eq('id', id)
+                .eq('user_id', currentUser.id); // Security: only owner can update
+
+            if (error) {
+                showAlert('Error updating: ' + error.message, 'danger');
+            } else {
+                showAlert(`Item marked as ${newStatus}!`, 'success');
+                itemModal.hide();
+                loadItems();
+            }
+        };
+
+        // Delete Item (Owner only)
+        window.deleteItem = async function(id) {
+            if (!confirm('Are you sure you want to delete this item?')) return;
+            
+            const { error } = await supabase
+                .from('lost_found')
+                .delete()
+                .eq('id', id)
+                .eq('user_id', currentUser.id);
+
+            if (error) {
+                showAlert('Error deleting: ' + error.message, 'danger');
+            } else {
+                showAlert('Item deleted successfully!', 'success');
+                itemModal.hide();
+                loadItems();
+            }
+        };
+
+        // Claim Item (Simple matching)
+        window.claimItem = async function(id) {
+            if (!confirm('Claim this item? The owner will be notified.')) return;
+            
+            // TODO: Add notification logic here
+            showAlert('Claim request sent! Owner will contact you if matched.', 'info');
+            itemModal.hide();
+        };
+
+        // Realtime Updates
+        function setupRealtime() {
+            supabase
+                .channel('lost_found_public')
+                .on('postgres_changes', 
+                    { event: '*', schema: 'public', table: 'lost_found' },
+                    () => {
+                        loadItems(); // Refresh on any change
+                        showAlert('Items updated!', 'info');
+                    }
+                )
+                .subscribe();
+        }
+
+        // Helper: Status Badge Color
+        function getStatusBadge(status) {
+            const map = {
+                'Pending': 'bg-warning text-dark',
+                'Found': 'bg-success',
+                'Resolved': 'bg-info text-dark',
+                'Rejected': 'bg-danger'
+            };
+            return map[status] || 'bg-secondary';
+        }
+
+        // Helper: Format Date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            alert.classList.remove('d-none');
+            setTimeout(() => alert.classList.add('d-none'), 5000);
+        }
+
+        // Setup Logout
+        function setupLogout() {
+            document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            });
+        }
+
+        // Initialize
+        initPage();
+    </script>
+</body>
+</html>

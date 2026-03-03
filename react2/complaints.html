@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints - Saylani Campus Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg" style="background-color: #0057a8;">
+        <div class="container">
+            <a class="navbar-brand text-white" href="#">
+                <img src="https://saylaniwelfare.com/_next/image?url=%2Fstatic%2Fsaylani_full_logo.png&w=3840&q=75" alt="Saylani Logo" height="40">
+                Saylani Campus Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="lost-found.html">Lost & Found</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white active" href="complaints.html">Complaints</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="volunteer.html">Volunteer</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="notifications.html">Notifications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4" style="color: #0057a8;">Submit Complaint</h2>
+        
+        <!-- Alert Message -->
+        <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+        <!-- Complaint Form -->
+        <div class="row mb-4">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header" style="background-color: #66b032; color: white;">
+                        <h5 class="mb-0">Submit New Complaint</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="complaintForm">
+                            <div class="mb-3">
+                                <label for="complaintCategory" class="form-label">Category *</label>
+                                <select class="form-select" id="complaintCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Internet">Internet/WiFi Issue</option>
+                                    <option value="Electricity">Electricity/Power Issue</option>
+                                    <option value="Water">Water/Plumbing Issue</option>
+                                    <option value="Maintenance">General Maintenance</option>
+                                    <option value="Cleanliness">Cleanliness/Hygiene</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="complaintLocation" class="form-label">Location *</label>
+                                <input type="text" class="form-control" id="complaintLocation" placeholder="e.g., Building A, Lab 3, Main Hall" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="complaintDescription" class="form-label">Description *</label>
+                                <textarea class="form-control" id="complaintDescription" rows="4" placeholder="Describe the issue in detail (when it started, impact, etc.)" required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-saylani-green w-100" id="submitBtn">
+                                <i class="fas fa-paper-plane me-2"></i><span id="submitText">Submit Complaint</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Complaints -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #0057a8; color: white;">
+                <h5 class="mb-0">My Complaints</h5>
+                <span class="badge bg-light text-dark" id="complaintsCount">0</span>
+            </div>
+            <div class="card-body">
+                <!-- Filter Tabs -->
+                <ul class="nav nav-pills mb-3" id="complaintTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-filter="all">All</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-filter="Submitted">Submitted</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-filter="In Progress">In Progress</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-filter="Resolved">Resolved</button>
+                    </li>
+                </ul>
+
+                <!-- Loading State -->
+                <div id="loadingComplaints" class="text-center py-4">
+                    <div class="spinner-border text-saylani-blue" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted mt-2">Loading complaints...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintsList">
+                            <!-- Complaints will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="noComplaints" class="text-center py-4 d-none">
+                    <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No complaints found. Submit your first complaint above!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complaint Detail Modal -->
+    <div class="modal fade" id="complaintModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #0057a8; color: white;">
+                    <h5 class="modal-title">Complaint #<span id="modalComplaintId"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="modal-footer" id="modalFooter">
+                    <!-- Dynamic buttons -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase Config -->
+    <script type="module" src="supabase-config.js"></script>
+    <!-- Auth JS -->
+    <script type="module" src="auth.js"></script>
+    
+    <!-- Complaints Logic -->
+    <script type="module">
+        import { supabase } from './supabase-config.js';
+
+        let currentUser = null;
+        let allComplaints = [];
+        const complaintModal = new bootstrap.Modal(document.getElementById('complaintModal'));
+
+        // Auth Check on Load
+        async function initPage() {
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = session.user;
+            loadComplaints();
+            setupForm();
+            setupFilters();
+            setupLogout();
+            setupRealtime();
+        }
+
+        // Load Complaints from Supabase
+        async function loadComplaints() {
+            document.getElementById('loadingComplaints').classList.remove('d-none');
+            document.getElementById('complaintsList').innerHTML = '';
+            document.getElementById('noComplaints').classList.add('d-none');
+
+            const {  complaints, error } = await supabase
+                .from('complaints')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            document.getElementById('loadingComplaints').classList.add('d-none');
+
+            if (error) {
+                showAlert('Error loading complaints: ' + error.message, 'danger');
+                return;
+            }
+
+            allComplaints = complaints || [];
+            document.getElementById('complaintsCount').textContent = allComplaints.length;
+            
+            if (allComplaints.length === 0) {
+                document.getElementById('noComplaints').classList.remove('d-none');
+                return;
+            }
+
+            renderComplaints(allComplaints);
+        }
+
+        // Render Complaints to Table
+        function renderComplaints(complaints) {
+            const tbody = document.getElementById('complaintsList');
+            
+            if (complaints.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No complaints match your filter</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(c => `
+                <tr>
+                    <td><strong>#${c.id}</strong></td>
+                    <td><span class="badge bg-info text-dark">${c.category}</span></td>
+                    <td>${c.description.substring(0, 40)}${c.description.length > 40 ? '...' : ''}</td>
+                    <td>${c.location}</td>
+                    <td><span class="badge ${getStatusBadge(c.status)}">${c.status}</span></td>
+                    <td><small>${formatDate(c.created_at)}</small></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewComplaint(${c.id})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Setup Form Submission
+        function setupForm() {
+            document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                const submitText = document.getElementById('submitText');
+                
+                // Loading state
+                submitBtn.disabled = true;
+                submitText.textContent = 'Submitting...';
+
+                try {
+                    const { error } = await supabase.from('complaints').insert({
+                        user_id: currentUser.id,
+                        category: document.getElementById('complaintCategory').value,
+                        location: document.getElementById('complaintLocation').value.trim(),
+                        description: document.getElementById('complaintDescription').value.trim(),
+                        status: 'Submitted' // Auto-set initial status
+                    });
+
+                    if (error) throw error;
+
+                    showAlert('Complaint submitted successfully! You will be notified of updates.', 'success');
+                    document.getElementById('complaintForm').reset();
+                    loadComplaints(); // Refresh list
+
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'danger');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitText.textContent = 'Submit Complaint';
+                }
+            });
+        }
+
+        // Setup Filter Tabs
+        function setupFilters() {
+            document.querySelectorAll('#complaintTabs .nav-link').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Update active state
+                    document.querySelectorAll('#complaintTabs .nav-link').forEach(b => b.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    
+                    // Filter complaints
+                    const filter = e.currentTarget.dataset.filter;
+                    const filtered = filter === 'all' 
+                        ? allComplaints 
+                        : allComplaints.filter(c => c.status === filter);
+                    
+                    renderComplaints(filtered);
+                });
+            });
+        }
+
+        // View Complaint Details (Modal)
+        window.viewComplaint = function(id) {
+            const complaint = allComplaints.find(c => c.id === id);
+            if (!complaint) return;
+
+            document.getElementById('modalComplaintId').textContent = complaint.id;
+            
+            document.getElementById('modalBody').innerHTML = `
+                <div class="mb-3">
+                    <span class="badge ${getStatusBadge(complaint.status)} me-2">${complaint.status}</span>
+                    <small class="text-muted">Submitted: ${formatDate(complaint.created_at)}</small>
+                </div>
+                <div class="mb-3">
+                    <strong>Category:</strong>
+                    <p class="mb-0">${complaint.category}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Location:</strong>
+                    <p class="mb-0">${complaint.location}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Description:</strong>
+                    <p class="mb-0">${complaint.description}</p>
+                </div>
+                ${complaint.status === 'Resolved' ? 
+                    `<div class="alert alert-success small">
+                        <i class="fas fa-check-circle me-1"></i>
+                        This complaint has been resolved. Thank you for your patience!
+                    </div>` : ''
+                }
+            `;
+            
+            // Admin actions (if admin)
+            let adminActions = '';
+            // Note: In production, check user role from profiles table
+            // if (userRole === 'admin') { ... }
+            
+            document.getElementById('modalFooter').innerHTML = `
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                ${adminActions}
+            `;
+            
+            complaintModal.show();
+        };
+
+        // Helper: Status Badge Color
+        function getStatusBadge(status) {
+            const map = {
+                'Submitted': 'bg-info text-dark',
+                'In Progress': 'bg-primary',
+                'Resolved': 'bg-success',
+                'Rejected': 'bg-danger'
+            };
+            return map[status] || 'bg-secondary';
+        }
+
+        // Helper: Format Date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric'
+            });
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            alert.classList.remove('d-none');
+            setTimeout(() => alert.classList.add('d-none'), 5000);
+        }
+
+        // Setup Logout
+        function setupLogout() {
+            document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            });
+        }
+
+        // Setup Realtime Updates
+        function setupRealtime() {
+            supabase
+                .channel('complaints_user')
+                .on('postgres_changes', 
+                    { 
+                        event: 'UPDATE', 
+                        schema: 'public', 
+                        table: 'complaints',
+                        filter: `user_id=eq.${currentUser.id}`
+                    },
+                    (payload) => {
+                        // Status changed notification
+                        const oldStatus = payload.old?.status;
+                        const newStatus = payload.new?.status;
+                        
+                        if (oldStatus !== newStatus) {
+                            showAlert(`🎉 Complaint #${payload.new.id} status updated: ${oldStatus} → ${newStatus}`, 'success');
+                        }
+                        
+                        loadComplaints(); // Refresh list
+                    }
+                )
+                .subscribe();
+        }
+
+        // Initialize
+        initPage();
+    </script>
+</body>
+</html>

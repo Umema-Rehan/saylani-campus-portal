@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Saylani Campus Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg" style="background-color: #0057a8;">
+        <div class="container">
+            <a class="navbar-brand text-white" href="#">
+                <img src="https://saylaniwelfare.com/_next/image?url=%2Fstatic%2Fsaylani_full_logo.png&w=3840&q=75" alt="Saylani Logo" height="40">
+                Saylani Campus Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="lost-found.html">Lost & Found</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="complaints.html">Complaints</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="volunteer.html">Volunteer</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="notifications.html">Notifications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 dashboard-sidebar p-0">
+                <div class="p-3">
+                    <h5 class="text-white mb-3">Quick Links</h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="lost-found.html">
+                                <i class="fas fa-search me-2"></i>Lost & Found
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="complaints.html">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Complaints
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="volunteer.html">
+                                <i class="fas fa-hands-helping me-2"></i>Volunteer
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="notifications.html">
+                                <i class="fas fa-bell me-2"></i>Notifications
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" href="#" id="adminLink" style="display: none;">
+                                <i class="fas fa-user-cog me-2"></i>Admin Panel
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-4">
+                <h2 class="mb-4" style="color: #0057a8;">Dashboard</h2>
+                
+                <!-- Alert Message -->
+                <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-0">Total Reports</h6>
+                                        <h3 class="mb-0" id="totalReports">-</h3>
+                                    </div>
+                                    <i class="fas fa-file-alt fa-2x" style="color: #66b032;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-0">Active Complaints</h6>
+                                        <h3 class="mb-0" id="activeComplaints">-</h3>
+                                    </div>
+                                    <i class="fas fa-exclamation-circle fa-2x" style="color: #dc3545;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-0">Items Matched</h6>
+                                        <h3 class="mb-0" id="itemsMatched">-</h3>
+                                    </div>
+                                    <i class="fas fa-check-circle fa-2x" style="color: #28a745;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-0">Events Registered</h6>
+                                        <h3 class="mb-0" id="eventsRegistered">-</h3>
+                                    </div>
+                                    <i class="fas fa-calendar-alt fa-2x" style="color: #0057a8;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lost & Found Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header" style="background-color: #66b032; color: white;">
+                                <h5 class="mb-0">Lost & Found Overview</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-3">
+                                        <div class="p-2">
+                                            <h6 class="text-muted">Pending</h6>
+                                            <h4 id="pendingItems">-</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="p-2">
+                                            <h6 class="text-muted">Confirmed</h6>
+                                            <h4 id="confirmedItems">-</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="p-2">
+                                            <h6 class="text-muted">Rejected</h6>
+                                            <h4 id="rejectedItems">-</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="p-2">
+                                            <h6 class="text-muted">Missing</h6>
+                                            <h4 id="missingItems">-</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header" style="background-color: #0057a8; color: white;">
+                                <h5 class="mb-0">Recent Activity</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group" id="recentActivity">
+                                    <div class="text-center text-muted py-3">Loading activity...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Complaints Table -->
+                <div class="card mb-4">
+                    <div class="card-header" style="background-color: #66b032; color: white;">
+                        <h5 class="mb-0">My Complaints</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Complaint</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaintsTable">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">Loading complaints...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Events -->
+                <div class="card">
+                    <div class="card-header" style="background-color: #0057a8; color: white;">
+                        <h5 class="mb-0">Upcoming Events</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="eventsList">
+                            <div class="col-12 text-center text-muted py-3">No upcoming events</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Owner/Admin Content (Hidden by default) -->
+                <div id="ownerContent" class="mt-4" style="display: none;">
+                    <div class="card border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-crown me-2"></i>Owner Dashboard</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-3">Welcome, Owner! You have full access to all data.</p>
+                            <button class="btn btn-warning btn-sm" onclick="loadAllData()">
+                                <i class="fas fa-sync me-1"></i>Refresh All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase Config -->
+    <script type="module" src="supabase-config.js"></script>
+    <!-- Auth JS -->
+    <script type="module" src="auth.js"></script>
+    
+    <!-- Dashboard Logic -->
+    <script type="module">
+        import { supabase } from './supabase-config.js';
+
+        const OWNER_EMAIL = 'umemarehan@gmail.com';
+        let currentUser = null;
+        let userRole = 'user';
+
+        // Auth Check on Load
+        async function initDashboard() {
+          const { data: { session } } = await supabase.auth.getSession();
+            
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = session.user;
+            await checkUserRole();
+            loadDashboardData();
+            setupLogout();
+            setupRealtime();
+        }
+
+        // Check if user is admin/owner
+        async function checkUserRole() {
+            const {  profile } = await supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', currentUser.id)
+                .single();
+
+            if (profile?.role === 'admin' || currentUser.email === OWNER_EMAIL) {
+                userRole = 'admin';
+                document.getElementById('adminLink').style.display = 'block';
+                document.getElementById('ownerContent').style.display = 'block';
+            }
+        }
+
+        // Load Dashboard Data
+        async function loadDashboardData() {
+            try {
+                // Load stats
+                await loadStats();
+                // Load complaints
+                await loadUserComplaints();
+                // Load recent activity
+                await loadRecentActivity();
+                // Load events (volunteers)
+                await loadEvents();
+            } catch (error) {
+                showAlert('Error loading dashboard: ' + error.message, 'danger');
+            }
+        }
+
+        // Load Stats from Supabase
+        async function loadStats() {
+            // Total reports (lost_found + complaints)
+            const { count: lfCount } = await supabase
+                .from('lost_found')
+                .select('*', { count: 'exact', head: true });
+            
+            const { count: compCount } = await supabase
+                .from('complaints')
+                .select('*', { count: 'exact', head: true });
+
+            document.getElementById('totalReports').textContent = (lfCount || 0) + (compCount || 0);
+
+            // Active complaints
+            const { count: activeComp } = await supabase
+                .from('complaints')
+                .select('*', { count: 'exact', head: true })
+                .eq('status', 'Submitted');
+            document.getElementById('activeComplaints').textContent = activeComp || 0;
+
+            // Lost & Found breakdown
+            const {  lfData } = await supabase.from('lost_found').select('status');
+            const pending = lfData?.filter(i => i.status === 'Pending').length || 0;
+            const confirmed = lfData?.filter(i => i.status === 'Found').length || 0;
+            
+            document.getElementById('pendingItems').textContent = pending;
+            document.getElementById('confirmedItems').textContent = confirmed;
+            document.getElementById('itemsMatched').textContent = confirmed;
+        }
+
+        // Load User's Complaints
+        async function loadUserComplaints() {
+            const {  complaints } = await supabase
+                .from('complaints')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false })
+                .limit(5);
+
+            const tbody = document.getElementById('complaintsTable');
+            
+            if (!complaints || complaints.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No complaints found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(c => `
+                <tr>
+                    <td>#${c.id}</td>
+                    <td>${c.description.substring(0, 30)}${c.description.length > 30 ? '...' : ''}</td>
+                    <td>${c.category}</td>
+                    <td><span class="badge ${getStatusBadge(c.status)}">${c.status}</span></td>
+                    <td><button class="btn btn-sm btn-outline-primary" onclick="viewComplaint(${c.id})">View</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Load Recent Activity
+        async function loadRecentActivity() {
+            const {  activities } = await supabase
+                .rpc('get_recent_activity', { user_id: currentUser.id, limit_count: 5 });
+
+            const container = document.getElementById('recentActivity');
+            
+            if (!activities || activities.length === 0) {
+                // Fallback: fetch from individual tables
+                const {  lf } = await supabase.from('lost_found').select('type, title, created_at').limit(3);
+                const {  comp } = await supabase.from('complaints').select('category, created_at').limit(3);
+                
+                let items = [];
+                if (lf) items.push(...lf.map(i => ({ type: 'Lost/Found', desc: i.title, time: formatDate(i.created_at) })));
+                if (comp) items.push(...comp.map(i => ({ type: 'Complaint', desc: i.category, time: formatDate(i.created_at) })));
+                
+                items.sort((a, b) => new Date(b.time) - new Date(a.time));
+                items = items.slice(0, 5);
+
+                container.innerHTML = items.length ? items.map(a => `
+                    <div class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <div><strong>${a.type}:</strong> ${a.desc}</div>
+                            <small class="text-muted">${a.time}</small>
+                        </div>
+                    </div>
+                `).join('') : '<div class="text-center text-muted py-2">No recent activity</div>';
+                return;
+            }
+
+            container.innerHTML = activities.map(a => `
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <div><strong>${a.type}:</strong> ${a.description}</div>
+                        <small class="text-muted">${formatDate(a.created_at)}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load Events (Volunteers)
+        async function loadEvents() {
+            const {  volunteers } = await supabase
+                .from('volunteers')
+                .select('*')
+                .eq('user_id', currentUser.id);
+
+            const container = document.getElementById('eventsList');
+            
+            if (!volunteers || volunteers.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted py-3">You haven\'t registered for any events yet</div>';
+                return;
+            }
+
+            container.innerHTML = volunteers.map(v => `
+                <div class="col-md-6 mb-3">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title" style="color: #66b032;">${v.event}</h5>
+                            <p class="card-text mb-2">
+                                <i class="fas fa-user me-2"></i>${v.name}
+                            </p>
+                            <small class="text-muted">Registered: ${formatDate(v.created_at)}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Helper: Status Badge Color
+        function getStatusBadge(status) {
+            const map = {
+                'Pending': 'bg-warning text-dark',
+                'Submitted': 'bg-info text-dark',
+                'In Progress': 'bg-primary',
+                'Resolved': 'bg-success',
+                'Found': 'bg-success',
+                'Rejected': 'bg-danger'
+            };
+            return map[status] || 'bg-secondary';
+        }
+
+        // Helper: Format Date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            alert.classList.remove('d-none');
+            setTimeout(() => alert.classList.add('d-none'), 5000);
+        }
+
+        // Setup Logout
+        function setupLogout() {
+            document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            });
+        }
+
+        // Setup Realtime Updates
+        function setupRealtime() {
+            // Listen for complaint status changes
+            supabase
+                .channel('complaints_changes')
+                .on('postgres_changes', 
+                    { event: 'UPDATE', schema: 'public', table: 'complaints', filter: `user_id=eq.${currentUser.id}` },
+                    (payload) => {
+                        showAlert(`Complaint #${payload.new.id} status updated to: ${payload.new.status}`, 'success');
+                        loadDashboardData();
+                    }
+                )
+                .subscribe();
+
+            // Listen for lost_found updates
+            supabase
+                .channel('lf_changes')
+                .on('postgres_changes',
+                    { event: '*', schema: 'public', table: 'lost_found' },
+                    () => loadDashboardData()
+                )
+                .subscribe();
+        }
+
+        // Global function for View button
+        window.viewComplaint = function(id) {
+            window.location.href = `complaints.html?view=${id}`;
+        };
+
+        // Global function for owner refresh
+        window.loadAllData = function() {
+            showAlert('Refreshing data...', 'info');
+            loadDashboardData();
+        };
+
+        // Initialize
+        initDashboard();
+    </script>
+</body>
+</html>

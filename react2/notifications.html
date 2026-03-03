@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Saylani Campus Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg" style="background-color: #0057a8;">
+        <div class="container">
+            <a class="navbar-brand text-white" href="#">
+                <img src="https://saylaniwelfare.com/_next/image?url=%2Fstatic%2Fsaylani_full_logo.png&w=3840&q=75" alt="Saylani Logo" height="40">
+                Saylani Campus Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="lost-found.html">Lost & Found</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="complaints.html">Complaints</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="volunteer.html">Volunteer</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white active" href="notifications.html">Notifications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4" style="color: #0057a8;">
+            <i class="fas fa-bell me-2"></i>Notifications
+            <span class="badge bg-danger ms-2 d-none" id="unreadBadge">0</span>
+        </h2>
+        
+        <!-- Alert Message -->
+        <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+        <!-- Notification Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-0">Total</h6>
+                                <h3 class="mb-0" id="totalNotifications">0</h3>
+                            </div>
+                            <i class="fas fa-bell fa-2x" style="color: #66b032;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-0">Unread</h6>
+                                <h3 class="mb-0" id="unreadNotifications">0</h3>
+                            </div>
+                            <i class="fas fa-envelope fa-2x" style="color: #ffc107;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-0">Matches Found</h6>
+                                <h3 class="mb-0" id="matchNotifications">0</h3>
+                            </div>
+                            <i class="fas fa-handshake fa-2x" style="color: #28a745;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-0">Status Updates</h6>
+                                <h3 class="mb-0" id="statusNotifications">0</h3>
+                            </div>
+                            <i class="fas fa-sync-alt fa-2x" style="color: #0057a8;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #66b032; color: white;">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Notification History</h5>
+                <div>
+                    <button class="btn btn-sm btn-light me-2" id="filterUnread" onclick="toggleFilter('unread')">
+                        <i class="fas fa-eye me-1"></i>Unread Only
+                    </button>
+                    <button class="btn btn-sm btn-light" id="markAllRead" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double me-1"></i>Mark All Read
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Loading State -->
+                <div id="loadingNotifications" class="text-center py-4">
+                    <div class="spinner-border text-saylani-blue" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted mt-2">Loading notifications...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Message</th>
+                                <th>Related To</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="notificationsList">
+                            <!-- Notifications will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="noNotifications" class="text-center py-4 d-none">
+                    <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                    <p class="text-muted mb-0">No notifications yet. You'll be notified when there's an update!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Matching Alerts (Lost & Found) -->
+        <div class="card mt-4" id="matchAlertsCard">
+            <div class="card-header" style="background-color: #0057a8; color: white;">
+                <h5 class="mb-0"><i class="fas fa-magic me-2"></i>Smart Matches</h5>
+            </div>
+            <div class="card-body">
+                <div id="loadingMatches" class="text-center py-3">
+                    <div class="spinner-border spinner-border-sm text-saylani-blue" role="status"></div>
+                    <small class="text-muted ms-2">Checking for matches...</small>
+                </div>
+                <div id="matchAlerts">
+                    <!-- Dynamic matches will appear here -->
+                </div>
+                <div id="noMatches" class="text-center py-3 text-muted d-none">
+                    <small>No matching items found. Keep checking!</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Detail Modal -->
+    <div class="modal fade" id="notificationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #66b032; color: white;">
+                    <h5 class="modal-title" id="modalTitle">Notification Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button class="btn btn-primary d-none" id="modalActionBtn">Take Action</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase Config -->
+    <script type="module" src="supabase-config.js"></script>
+    <!-- Auth JS -->
+    <script type="module" src="auth.js"></script>
+    
+    <!-- Notifications Logic -->
+    <script type="module">
+        import { supabase } from './supabase-config.js';
+
+        let currentUser = null;
+        let allNotifications = [];
+        let currentFilter = 'all';
+        const notificationModal = new bootstrap.Modal(document.getElementById('notificationModal'));
+
+        // Notification Types
+        const NOTIF_TYPES = {
+            COMPLAINT_UPDATE: { icon: 'fa-exclamation-circle', color: 'info' },
+            LOST_FOUND_MATCH: { icon: 'fa-handshake', color: 'success' },
+            LOST_FOUND_STATUS: { icon: 'fa-search', color: 'warning' },
+            VOLUNTEER_CONFIRM: { icon: 'fa-hands-helping', color: 'primary' },
+            SYSTEM: { icon: 'fa-bell', color: 'secondary' }
+        };
+
+        // Auth Check on Load
+        async function initPage() {
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = session.user;
+            
+            // Ensure notifications table exists (create if not)
+            await ensureNotificationsTable();
+            
+            loadNotifications();
+            checkForMatches();
+            setupLogout();
+            setupRealtime();
+        }
+
+        // Create notifications table if it doesn't exist
+        async function ensureNotificationsTable() {
+            // Note: In production, run this SQL in Supabase SQL Editor:
+            /*
+            create table if not exists notifications (
+                id bigint generated by default as identity primary key,
+                user_id uuid references auth.users not null,
+                type text not null,
+                title text,
+                message text not null,
+                related_table text,
+                related_id bigint,
+                is_read boolean default false,
+                created_at timestamp with time zone default timezone('utc'::text, now())
+            );
+            create index if not exists idx_notifications_user on notifications(user_id, created_at desc);
+            */
+            console.log('Ensure notifications table exists in Supabase');
+        }
+
+        // Load Notifications from Supabase
+        async function loadNotifications() {
+            document.getElementById('loadingNotifications').classList.remove('d-none');
+            document.getElementById('notificationsList').innerHTML = '';
+            document.getElementById('noNotifications').classList.add('d-none');
+
+            let query = supabase
+                .from('notifications')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false })
+                .limit(50);
+
+            if (currentFilter === 'unread') {
+                query = query.eq('is_read', false);
+            }
+
+            const {  notifications, error } = await query;
+
+            document.getElementById('loadingNotifications').classList.add('d-none');
+
+            if (error) {
+                // Fallback: Generate notifications from other tables
+                console.log('Notifications table not ready, generating from events...');
+                await generateNotificationsFromEvents();
+                return;
+            }
+
+            allNotifications = notifications || [];
+            updateStats();
+            renderNotifications(allNotifications);
+        }
+
+        // Fallback: Generate notifications from other tables
+        async function generateNotificationsFromEvents() {
+            const notifications = [];
+
+            // Get complaint updates
+            const {  complaints } = await supabase
+                .from('complaints')
+                .select('*')
+                .eq('user_id', currentUser.id);
+            
+            if (complaints) {
+                complaints.forEach(c => {
+                    if (c.status !== 'Submitted') {
+                        notifications.push({
+                            id: c.id,
+                            type: 'COMPLAINT_UPDATE',
+                            title: 'Complaint Update',
+                            message: `Your "${c.category}" complaint status: ${c.status}`,
+                            related_table: 'complaints',
+                            related_id: c.id,
+                            is_read: c.status === 'Resolved',
+                            created_at: c.created_at
+                        });
+                    }
+                });
+            }
+
+            // Get lost/found updates
+            const {  lostFound } = await supabase
+                .from('lost_found')
+                .select('*')
+                .eq('user_id', currentUser.id);
+            
+            if (lostFound) {
+                lostFound.forEach(lf => {
+                    if (lf.status !== 'Pending') {
+                        notifications.push({
+                            id: lf.id,
+                            type: 'LOST_FOUND_STATUS',
+                            title: `${lf.type} Item Update`,
+                            message: `"${lf.title}" marked as ${lf.status}`,
+                            related_table: 'lost_found',
+                            related_id: lf.id,
+                            is_read: lf.status === 'Found',
+                            created_at: lf.created_at
+                        });
+                    }
+                });
+            }
+
+            // Sort by date
+            notifications.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            
+            allNotifications = notifications.slice(0, 50);
+            updateStats();
+            renderNotifications(allNotifications);
+        }
+
+        // Update Stats Counters
+        function updateStats() {
+           const total = allNotifications.length;
+const unread = allNotifications.filter(n => !n.is_read).length;
+const matches = allNotifications.filter(n => n.type === 'LOST_FOUND_MATCH').length;
+const statusUpdates = allNotifications.filter(n => n.type === 'COMPLAINT_UPDATE || n.type' === 'LOST_FOUND_STATUS').length;
+
+document.getElementById('totalNotifications').textContent = total;
+document.getElementById('unreadNotifications').textContent = unread;
+document.getElementById('matchNotifications').textContent = matches;
+document.getElementById('statusNotifications').textContent = statusUpdates;
+            
+            const badge = document.getElementById('unreadBadge');
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+        }
+
+        // Render Notifications to Table
+        function renderNotifications(notifications) {
+            const tbody = document.getElementById('notificationsList');
+            
+            if (notifications.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No notifications found</td></tr>';
+                document.getElementById('noNotifications').classList.remove('d-none');
+                return;
+            }
+
+            document.getElementById('noNotifications').classList.add('d-none');
+            
+            tbody.innerHTML = notifications.map(n => {
+                const typeConfig = NOTIF_TYPES[n.type] || NOTIF_TYPES.SYSTEM;
+                const badgeClass = n.is_read ? 'bg-secondary' : 'bg-primary';
+                
+                return `
+                    <tr class="${n.is_read ? '' : 'table-light'}">
+                        <td>
+                            <i class="fas ${typeConfig.icon} text-${typeConfig.color} me-2"></i>
+                            ${n.type.replace('_', ' ')}
+                        </td>
+                        <td>${n.message}</td>
+                        <td><small class="text-muted">${n.related_table || '-'}</small></td>
+                        <td><small>${formatTime(n.created_at)}</small></td>
+                        <td><span class="badge ${badgeClass}">${n.is_read ? 'Read' : 'Unread'}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewNotification(${JSON.stringify(n).replace(/"/g, '&quot;')})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // View Notification Details
+        window.viewNotification = function(notification) {
+            // Parse the notification object
+            const n = typeof notification === 'string' ? JSON.parse(notification) : notification;
+            
+            document.getElementById('modalTitle').textContent = n.title || 'Notification';
+            
+            const typeConfig = NOTIF_TYPES[n.type] || NOTIF_TYPES.SYSTEM;
+            
+            let actionBtn = '';
+            let relatedLink = '';
+            
+            if (n.related_table === 'complaints' && n.related_id) {
+                relatedLink = `<p class="mt-3"><a href="complaints.html" class="text-decoration-none">View Complaint →</a></p>`;
+            } else if (n.related_table === 'lost_found' && n.related_id) {
+                relatedLink = `<p class="mt-3"><a href="lost-found.html" class="text-decoration-none">View Item →</a></p>`;
+            }
+            
+            if (n.type === 'LOST_FOUND_MATCH') {
+                actionBtn = `<button class="btn btn-success" onclick="claimMatch(${n.related_id})">Claim Item</button>`;
+                document.getElementById('modalActionBtn').classList.remove('d-none');
+            } else {
+                document.getElementById('modalActionBtn').classList.add('d-none');
+            }
+            
+            document.getElementById('modalBody').innerHTML = `
+                <div class="mb-3">
+                    <span class="badge bg-${typeConfig.color}">${n.type.replace('_', ' ')}</span>
+                    <small class="text-muted ms-2">${formatDate(n.created_at)}</small>
+                </div>
+                <p class="mb-0">${n.message}</p>
+                ${relatedLink}
+            `;
+            
+            document.getElementById('modalActionBtn').onclick = () => {
+                if (n.related_table === 'lost_found') {
+                    window.location.href = `lost-found.html?item=${n.related_id}`;
+                }
+                notificationModal.hide();
+            };
+            
+            // Mark as read
+            markAsRead(n.id);
+            notificationModal.show();
+        };
+
+        // Mark Single Notification as Read
+        async function markAsRead(id) {
+            const { error } = await supabase
+                .from('notifications')
+                .update({ is_read: true })
+                .eq('id', id)
+                .eq('user_id', currentUser.id);
+            
+            if (!error) {
+                loadNotifications(); // Refresh
+            }
+        }
+
+        // Mark All as Read
+        window.markAllAsRead = async function() {
+            const { error } = await supabase
+                .from('notifications')
+                .update({ is_read: true })
+                .eq('user_id', currentUser.id)
+                .eq('is_read', false);
+            
+            if (error) {
+                // Fallback: update local state
+                allNotifications.forEach(n => n.is_read = true);
+                updateStats();
+                renderNotifications(allNotifications);
+            } else {
+                loadNotifications();
+            }
+            showAlert('All notifications marked as read', 'success');
+        };
+
+        // Toggle Unread Filter
+        window.toggleFilter = function(filter) {
+            currentFilter = filter;
+            const btn = document.getElementById('filterUnread');
+            if (filter === 'unread') {
+                btn.classList.add('btn-primary');
+                btn.classList.remove('btn-light');
+            } else {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-light');
+            }
+            loadNotifications();
+        };
+
+        // Check for Lost/Found Matches (Smart Matching)
+        async function checkForMatches() {
+            document.getElementById('loadingMatches').classList.remove('d-none');
+            document.getElementById('matchAlerts').innerHTML = '';
+            document.getElementById('noMatches').classList.add('d-none');
+
+            // Get user's Lost items
+            const {  myLost } = await supabase
+                .from('lost_found')
+                .select('id, title, description, category')
+                .eq('user_id', currentUser.id)
+                .eq('type', 'Lost')
+                .eq('status', 'Pending');
+
+            if (!myLost || myLost.length === 0) {
+                document.getElementById('loadingMatches').classList.add('d-none');
+                document.getElementById('noMatches').classList.remove('d-none');
+                return;
+            }
+
+            // Search for Found items that might match
+            const matches = [];
+            for (const lost of myLost) {
+                const keywords = (lost.title + ' ' + lost.description + ' ' + (lost.category || '')).toLowerCase().split(/\s+/).filter(w => w.length > 3);
+                
+                const {  foundItems } = await supabase
+                    .from('lost_found')
+                    .select('*, profiles(full_name)')
+                    .eq('type', 'Found')
+                    .eq('status', 'Pending')
+                    .neq('user_id', currentUser.id);
+                
+                if (foundItems) {
+                    for (const found of foundItems) {
+                        const foundText = (found.title + ' ' + found.description).toLowerCase();
+                        const matchScore = keywords.filter(k => foundText.includes(k)).length;
+                        
+                        if (matchScore >= 2) { // Threshold for match
+                            matches.push({ lost, found, score: matchScore });
+                        }
+                    }
+                }
+            }
+
+            document.getElementById('loadingMatches').classList.add('d-none');
+            
+            if (matches.length === 0) {
+                document.getElementById('noMatches').classList.remove('d-none');
+                return;
+            }
+
+            // Display matches
+            const container = document.getElementById('matchAlerts');
+            container.innerHTML = matches.map(m => `
+                <div class="alert alert-success alert-dismissible fade show">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-handshake me-2"></i>
+                        Potential Match Found!
+                    </h6>
+                    <p class="mb-1">
+                        <strong>You reported:</strong> "${m.lost.title}"<br>
+                        <strong>Someone found:</strong> "${m.found.title}"<br>
+                        <small class="text-muted">Posted by: ${m.found.profiles?.full_name || 'Anonymous'}</small>
+                    </p>
+                    <hr>
+                    <button class="btn btn-sm btn-success" onclick="contactFinder(${m.found.id}, ${m.lost.id})">
+                        <i class="fas fa-envelope me-1"></i>Contact Finder
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="dismissMatch(${m.lost.id}, ${m.found.id})">
+                        Not Mine
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Contact Finder (Placeholder)
+        window.contactFinder = function(foundId, lostId) {
+            showAlert('Contact request sent! The finder will be notified.', 'success');
+            // TODO: Implement actual messaging/notification system
+        };
+
+        // Dismiss Match
+        window.dismissMatch = function(lostId, foundId) {
+            // Remove from UI
+            event.target.closest('.alert').remove();
+            if (document.getElementById('matchAlerts').children.length === 0) {
+                document.getElementById('noMatches').classList.remove('d-none');
+            }
+            showAlert('Match dismissed', 'info');
+        };
+
+        // Claim Match (for notification modal)
+        window.claimMatch = function(lostFoundId) {
+            window.location.href = `lost-found.html?item=${lostFoundId}`;
+        };
+
+        // Helper: Format Time (relative)
+        function formatTime(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+            
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // Helper: Format Full Date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            alert.classList.remove('d-none');
+            setTimeout(() => alert.classList.add('d-none'), 5000);
+        }
+
+        // Setup Logout
+        function setupLogout() {
+            document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            });
+        }
+
+        // Setup Realtime Updates
+        function setupRealtime() {
+            // Listen for new notifications
+            supabase
+                .channel('notifications_user')
+                .on('postgres_changes',
+                    { 
+                        event: 'INSERT', 
+                        schema: 'public', 
+                        table: 'notifications',
+                        filter: `user_id=eq.${currentUser.id}`
+                    },
+                    (payload) => {
+                        showAlert('🔔 New notification: ' + payload.new.message, 'info');
+                        loadNotifications();
+                        // Browser notification (if permitted)
+                        if (Notification.permission === 'granted') {
+                            new Notification('Saylani Portal', { body: payload.new.message });
+                        }
+                    }
+                )
+                .subscribe();
+
+            // Listen for complaint status changes (generate notification)
+            supabase
+                .channel('complaints_status')
+                .on('postgres_changes',
+                    { 
+                        event: 'UPDATE', 
+                        schema: 'public', 
+                        table: 'complaints',
+                        filter: `status=neq.Submitted`
+                    },
+                    async (payload) => {
+                        if (payload.new.user_id === currentUser.id) {
+                            // Create notification
+                            await supabase.from('notifications').insert({
+                                user_id: currentUser.id,
+                                type: 'COMPLAINT_UPDATE',
+                                title: 'Complaint Status Updated',
+                                message: `Your "${payload.new.category}" complaint is now: ${payload.new.status}`,
+                                related_table: 'complaints',
+                                related_id: payload.new.id,
+                                is_read: false
+                            });
+                        }
+                    }
+                )
+                .subscribe();
+
+            // Request browser notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        // Initialize
+        initPage();
+    </script>
+</body>
+</html>

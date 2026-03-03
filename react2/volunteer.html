@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer - Saylani Campus Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg" style="background-color: #0057a8;">
+        <div class="container">
+            <a class="navbar-brand text-white" href="#">
+                <img src="https://saylaniwelfare.com/_next/image?url=%2Fstatic%2Fsaylani_full_logo.png&w=3840&q=75" alt="Saylani Logo" height="40">
+                Saylani Campus Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="lost-found.html">Lost & Found</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="complaints.html">Complaints</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white active" href="volunteer.html">Volunteer</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="notifications.html">Notifications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4" style="color: #0057a8;">Volunteer Registration</h2>
+        
+        <!-- Alert Message -->
+        <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+        <!-- Volunteer Registration Form -->
+        <div class="row mb-4">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header" style="background-color: #66b032; color: white;">
+                        <h5 class="mb-0">Register as Volunteer</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="volunteerForm">
+                            <div class="mb-3">
+                                <label for="volName" class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="volName" placeholder="Enter your full name" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="volEvent" class="form-label">Select Event *</label>
+                                <select class="form-select" id="volEvent" required>
+                                    <option value="">Choose an event</option>
+                                    <option value="Tech Expo">Tech Expo - Campus Hall</option>
+                                    <option value="Blood Drive">Blood Drive - Medical Center</option>
+                                    <option value="Campus Cleanup">Campus Cleanup - Main Grounds</option>
+                                    <option value="Teaching Assistant">Teaching Assistant - Computer Lab</option>
+                                    <option value="Food Distribution">Food Distribution - Community Center</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="volNotes" class="form-label">Additional Notes (Optional)</label>
+                                <textarea class="form-control" id="volNotes" rows="3" placeholder="Any specific skills or preferences..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-saylani-green w-100" id="submitBtn">
+                                <i class="fas fa-hand-holding-heart me-2"></i><span id="submitText">Register as Volunteer</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Events -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header" style="background-color: #0057a8; color: white;">
+                        <h5 class="mb-0">Upcoming Events</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="loadingEvents" class="text-center py-3">
+                            <div class="spinner-border spinner-border-sm text-saylani-blue" role="status"></div>
+                            <small class="text-muted ms-2">Loading events...</small>
+                        </div>
+                        <div class="list-group" id="eventsList">
+                            <!-- Events will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Volunteer Registrations -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #66b032; color: white;">
+                        <h5 class="mb-0">My Registrations</h5>
+                        <span class="badge bg-light text-dark" id="regCount">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="loadingRegs" class="text-center py-3">
+                            <div class="spinner-border spinner-border-sm text-saylani-blue" role="status"></div>
+                        </div>
+                        <div id="myRegistrations" class="list-group">
+                            <!-- Registrations will be loaded here -->
+                        </div>
+                        <div id="noRegs" class="text-center py-3 d-none">
+                            <small class="text-muted">You haven't registered for any events yet.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel: All Volunteers (Only for Admin) -->
+        <div id="adminPanel" class="card d-none border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>All Volunteers (Admin View)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Event</th>
+                                <th>Notes</th>
+                                <th>Registered</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminVolTable">
+                            <!-- Admin data loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase Config -->
+    <script type="module" src="supabase-config.js"></script>
+    <!-- Auth JS -->
+    <script type="module" src="auth.js"></script>
+    
+    <!-- Volunteer Logic -->
+    <script type="module">
+        import { supabase } from './supabase-config.js';
+
+        let currentUser = null;
+        let userRole = 'user';
+        const OWNER_EMAIL = 'umemarehan@gmail.com';
+
+        // Predefined Events (Can be moved to database later)
+        const EVENTS = [
+            { id: 1, name: 'Tech Expo', location: 'Campus Hall', date: '2024-06-23', slots: 15 },
+            { id: 2, name: 'Blood Drive', location: 'Medical Center', date: '2024-06-30', slots: 20 },
+            { id: 3, name: 'Campus Cleanup', location: 'Main Grounds', date: '2024-07-05', slots: 25 },
+            { id: 4, name: 'Teaching Assistant', location: 'Computer Lab', date: '2024-07-10', slots: 5 },
+            { id: 5, name: 'Food Distribution', location: 'Community Center', date: '2024-07-15', slots: 30 }
+        ];
+
+        // Auth Check on Load
+        async function initPage() {
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = session.user;
+            await checkUserRole();
+            loadEvents();
+            loadMyRegistrations();
+            setupForm();
+            setupLogout();
+            setupRealtime();
+        }
+
+        // Check if user is admin
+        async function checkUserRole() {
+            const {  profile } = await supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', currentUser.id)
+                .single();
+
+            if (profile?.role === 'admin' || currentUser.email === OWNER_EMAIL) {
+                userRole = 'admin';
+                document.getElementById('adminPanel').classList.remove('d-none');
+                loadAllVolunteers();
+            }
+        }
+
+        // Load Events List
+        function loadEvents() {
+            document.getElementById('loadingEvents').classList.add('d-none');
+            const container = document.getElementById('eventsList');
+            
+            container.innerHTML = EVENTS.map(event => {
+                const isRegistered = myRegistrations?.some(r => r.event === event.name);
+                return `
+                    <div class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1" style="color: #66b032;">${event.name}</h6>
+                            <small class="text-muted">${formatDate(event.date)}</small>
+                        </div>
+                        <p class="mb-1 small">
+                            <i class="fas fa-map-marker-alt me-1"></i>${event.location}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Slots: ${event.slots}</small>
+                            ${isRegistered 
+                                ? '<span class="badge bg-success">Registered ✓</span>' 
+                                : `<button class="btn btn-sm btn-outline-primary" onclick="quickRegister('${event.name}')">Register</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Quick Register from Events List
+        window.quickRegister = function(eventName) {
+            document.getElementById('volEvent').value = eventName;
+            document.getElementById('volName').value = currentUser.email?.split('@')[0] || '';
+            document.getElementById('volName').scrollIntoView({ behavior: 'smooth' });
+            showAlert('Please confirm your name and submit!', 'info');
+        };
+
+        // Load My Registrations
+        let myRegistrations = [];
+        async function loadMyRegistrations() {
+            document.getElementById('loadingRegs').classList.add('d-none');
+            
+            const {  registrations, error } = await supabase
+                .from('volunteers')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading registrations:', error);
+                return;
+            }
+
+            myRegistrations = registrations || [];
+            document.getElementById('regCount').textContent = myRegistrations.length;
+            
+            const container = document.getElementById('myRegistrations');
+            const noRegs = document.getElementById('noRegs');
+
+            if (myRegistrations.length === 0) {
+                container.innerHTML = '';
+                noRegs.classList.remove('d-none');
+                return;
+            }
+
+            noRegs.classList.add('d-none');
+            container.innerHTML = myRegistrations.map(reg => `
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${reg.event}</strong>
+                        <br><small class="text-muted">${reg.notes || 'No notes'}</small>
+                    </div>
+                    <span class="badge bg-success">Confirmed</span>
+                </div>
+            `).join('');
+        }
+
+        // Load All Volunteers (Admin Only)
+        async function loadAllVolunteers() {
+            const {  volunteers, error } = await supabase
+                .from('volunteers')
+                .select(`
+                    *,
+                    profiles (full_name, email)
+                `)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error loading volunteers:', error);
+                return;
+            }
+
+            const tbody = document.getElementById('adminVolTable');
+            tbody.innerHTML = (volunteers || []).map(v => `
+                <tr>
+                    <td>${v.name}<br><small class="text-muted">${v.profiles?.email || ''}</small></td>
+                    <td><span class="badge bg-info text-dark">${v.event}</span></td>
+                    <td><small>${v.notes || '-'}</small></td>
+                    <td><small>${formatDate(v.created_at)}</small></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeVolunteer(${v.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Setup Form Submission
+        function setupForm() {
+            document.getElementById('volunteerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                const submitText = document.getElementById('submitText');
+                
+                // Loading state
+                submitBtn.disabled = true;
+                submitText.textContent = 'Registering...';
+
+                try {
+                    const { error } = await supabase.from('volunteers').insert({
+                        user_id: currentUser.id,
+                        name: document.getElementById('volName').value.trim(),
+                        event: document.getElementById('volEvent').value,
+                        notes: document.getElementById('volNotes').value.trim() || null
+                    });
+
+                    if (error) throw error;
+
+                    showAlert('Successfully registered as volunteer! 🎉', 'success');
+                    document.getElementById('volunteerForm').reset();
+                    loadMyRegistrations();
+                    loadEvents(); // Update register buttons
+                    if (userRole === 'admin') loadAllVolunteers();
+
+                } catch (error) {
+                    showAlert('Error: ' + error.message, 'danger');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitText.textContent = 'Register as Volunteer';
+                }
+            });
+        }
+
+        // Remove Volunteer (Admin Only)
+        window.removeVolunteer = async function(id) {
+            if (!confirm('Remove this volunteer registration?')) return;
+            
+            const { error } = await supabase
+                .from('volunteers')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                showAlert('Error: ' + error.message, 'danger');
+            } else {
+                showAlert('Volunteer removed', 'success');
+                loadAllVolunteers();
+            }
+        };
+
+        // Helper: Format Date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            alert.classList.remove('d-none');
+            setTimeout(() => alert.classList.add('d-none'), 5000);
+        }
+
+        // Setup Logout
+        function setupLogout() {
+            document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            });
+        }
+
+        // Setup Realtime Updates
+        function setupRealtime() {
+            supabase
+                .channel('volunteers_public')
+                .on('postgres_changes', 
+                    { event: '*', schema: 'public', table: 'volunteers' },
+                    () => {
+                        loadMyRegistrations();
+                        if (userRole === 'admin') loadAllVolunteers();
+                    }
+                )
+                .subscribe();
+        }
+
+        // Initialize
+        initPage();
+    </script>
+</body>
+</html>
